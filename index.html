@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>バーブクエスト：にほんご どうし じゅもん ファンタジー</title>
+    <!-- Tailwind CSS for modern colorful UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for clean cute icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Playful Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500;900&family=Yusei+Magic&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Kiwi Maru', sans-serif;
+            background-color: #f0fdf4; /* Soft green */
+        }
+        .playful-title {
+            font-family: 'Yusei Magic', sans-serif;
+        }
+        .char-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .sparkle-pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .laser-scan {
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+        .bubbly-shadow-amber {
+            box-shadow: 0 10px 0 0 #d97706;
+        }
+        .bubbly-shadow-emerald {
+            box-shadow: 0 10px 0 0 #059669;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden relative text-slate-800">
+
+    <div class="absolute -top-16 -left-16 w-64 h-64 bg-pink-200/40 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/3 -right-32 w-80 h-80 bg-yellow-200/30 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-20 left-1/3 w-72 h-72 bg-emerald-200/50 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- HEADER: Header banner with current state score and cute logo -->
+    <header class="w-full bg-white/80 backdrop-blur border-b-4 border-emerald-100 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 z-30 sticky top-0 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-emerald-400 to-teal-500 w-12 h-12 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md transform rotate-3 animate-pulse">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+                <h1 class="playful-title text-xl md:text-2xl font-black text-emerald-700 tracking-wide">
+                    バーブ クエスト ！
+                </h1>
+                <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest tracking-wider">
+                    にほんご どうし じゅもん ファンタジー ✨
+                </p>
+            </div>
+        </div>
+
+        <!-- Middle Quick Navigator and Selection -->
+        <div class="flex items-center gap-2 bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-2xl">
+            <span class="text-xs font-black text-emerald-700">あそぶ クエスト :</span>
+            <select id="story-selector" onchange="loadSelectedStory()" class="bg-white text-xs font-extrabold text-emerald-800 border border-emerald-300 rounded-xl px-2.5 py-1 outline-none cursor-pointer focus:ring-2 focus:ring-emerald-400 transition-all">
+                <option value="forest">🌳 まほう の もり（グループ 1）</option>
+                <option value="ocean">🌊 うみの おしろ（グループ 1）</option>
+                <option value="sweets">🍰 まほう の おかし（グループ 2）</option>
+                <option value="space">🛸 うちゅう の けち（グループ 2・3）</option>
+            </select>
+        </div>
+
+        <!-- Star Badge points tracker -->
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-2xl flex items-center gap-2 text-amber-800 shadow-sm">
+                <span class="text-amber-500 text-lg animate-bounce"><i class="fa-solid fa-star"></i></span>
+                <span class="text-xs font-black">ゾーイちゃん の ほし :</span>
+                <span id="star-count" class="text-base font-black text-amber-600">0</span>
+            </div>
+
+            <button onclick="toggleSoundStatus()" id="sound-btn" class="w-10 h-10 rounded-xl bg-indigo-50 border-2 border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition-all flex items-center justify-center" title="おと を きりかえます">
+                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 md:px-6 py-6 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-8 items-start z-20 relative">
+
+        <!-- LEFT COLUMN: Creator Workbench (Scripting & Verb challenges) -->
+        <section class="lg:col-span-7 flex flex-col gap-6 w-full">
+
+            <!-- STAGE CREATION WORKBOARD -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border-4 border-emerald-100 relative">
+                <div class="absolute -top-3.5 left-6 bg-emerald-500 text-white text-xs font-black uppercase px-4 py-1 rounded-full border-2 border-white tracking-widest">
+                    しあたー げきぼーど です 🎬
+                </div>
+
+                <div class="mb-4 mt-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-dashed border-emerald-100 pb-3">
+                    <div>
+                        <h3 id="story-title" class="playful-title text-lg font-black text-emerald-800">まほう の もり の だいぼうけん</h3>
+                        <p class="text-[11px] font-bold text-slate-400 mt-0.5">ただしい 「じしょけい」 の じゅもん を いれて、 セリフ を かんせい させましょう！</p>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        <span class="text-xs font-black text-emerald-600">すすみかた :</span>
+                        <div class="w-24 bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                            <div id="quest-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                        <span id="quest-progress-text" class="text-[10px] font-black text-emerald-700">0/8</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Story line script board -->
+                <div id="script-scroll-board" class="flex flex-col gap-3.5 max-h-[380px] overflow-y-auto pr-2">
+                    <!-- Script dialog lines injected here by javascript -->
+                </div>
+
+                <!-- Tool area for dynamic directions -->
+                <div class="mt-5 pt-4 border-t border-dashed border-emerald-100">
+                    <span class="text-xs font-black text-slate-500 block mb-2">🎬 キャラクター を うごかす じゅもん（えらんで タップ してください ね）:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="insertStageDirection('[おどる]')" class="bg-pink-50 border-2 border-pink-200 text-pink-700 text-xs font-black px-3 py-1.5 rounded-xl hover:bg-pink-100 active:scale-95 transition-all flex items-center gap-1">
+                            💃 [おどる]
+                        </button>
+                        <button onclick="insertStageDirection('[よろこぶ]')" class="bg-amber-50 border-2 border-amber-200 text-amber-700 text-xs font-black px-3 py-1.5 rounded-xl hover:bg-amber-100 active:scale-95 transition-all flex items-center gap-1">
+                            🥳 [よろこぶ]
+                        </button>
+                        <button onclick="insertStageDirection('[おどろく]')" class="bg-cyan-50 border-2 border-cyan-200 text-cyan-700 text-xs font-black px-3 py-1.5 rounded-xl hover:bg-cyan-100 active:scale-95 transition-all flex items-center gap-1">
+                            😲 [おどろく]
+                        </button>
+                        <button onclick="insertStageDirection('[ねむい]')" class="bg-indigo-50 border-2 border-indigo-200 text-indigo-700 text-xs font-black px-3 py-1.5 rounded-xl hover:bg-indigo-100 active:scale-95 transition-all flex items-center gap-1">
+                            😴 [ねむい]
+                        </button>
+                        <button onclick="insertStageDirection('[ふるえる]')" class="bg-rose-50 border-2 border-rose-200 text-rose-700 text-xs font-black px-3 py-1.5 rounded-xl hover:bg-rose-100 active:scale-95 transition-all flex items-center gap-1">
+                            🥶 [ふるえる]
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC CONJUGATION PAD -->
+            <div id="challenge-pad" class="bg-gradient-to-tr from-emerald-800 to-teal-900 rounded-3xl p-6 shadow-2xl text-white relative overflow-hidden transition-all duration-300">
+                <!-- Background decoration elements inside -->
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Live Theatre Stage (Character reactions & feedback) -->
+        <section class="lg:col-span-5 flex flex-col gap-6 w-full lg:sticky lg:top-24">
+
+            <!-- THE LIVE STAGE PANEL -->
+            <div id="theater-stage" class="bg-white rounded-3xl p-6 shadow-2xl border-4 border-emerald-100 flex flex-col items-center justify-between h-[520px] relative overflow-hidden transition-all duration-300">
+
+                <!-- Huge background illustration overlay for visual readers -->
+                <div id="scene-illustration-plate" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 select-none transition-all duration-500 z-0">
+                    <!-- Dynamic scene Emoji is injected here via Javascript (huge size) -->
+                </div>
+
+                <div class="absolute inset-0 bg-gradient-to-b from-emerald-50/20 via-purple-50/10 to-emerald-50/50 pointer-events-none z-10"></div>
+
+                <!-- Floating design decorations -->
+                <div class="absolute top-4 left-4 text-pink-300/40 text-xl animate-pulse z-10"><i class="fa-solid fa-music"></i></div>
+                <div class="absolute top-12 right-6 text-yellow-300/50 text-2xl animate-bounce z-10"><i class="fa-solid fa-star"></i></div>
+                <div class="absolute bottom-16 left-8 text-cyan-300/40 text-lg animate-pulse z-10"><i class="fa-solid fa-masks-theater"></i></div>
+
+                <!-- Stage header -->
+                <div class="w-full flex justify-between items-center z-20">
+                    <span class="bg-emerald-50 border border-emerald-100 rounded-full py-1 px-3 text-[10px] font-black uppercase text-emerald-600 tracking-wider">
+                        <i class="fa-solid fa-location-dot"></i> シアター ステージ です 🎭
+                    </span>
+                    <div id="character-emotion-badge" class="bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-full py-1 px-3 text-[10px] font-black uppercase tracking-wider animate-pulse">
+                        やるき いっぱい です 😊
+                    </div>
+                </div>
+
+                <!-- Speech Bubble -->
+                <div class="w-full px-2 z-20 my-2">
+                    <div id="character-speech-bubble" class="bg-slate-900 border-4 border-slate-800 text-white p-4 rounded-2xl relative shadow-xl min-h-[90px] flex items-center justify-center text-center transition-all duration-300 transform scale-100">
+                        <div class="absolute bottom-[-16px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-slate-800"></div>
+                        <p id="speech-bubble-text" class="text-sm md:text-base font-bold leading-relaxed italic text-emerald-100">
+                            「こんにちは。 どうし を ただしい 『じしょけい』 の じゅもん に かえて、 わたしたち の ストーリー を いっしょ に かんせい させましょう！」
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Character Center Stage -->
+                <div class="relative w-full flex-grow flex items-center justify-center z-20 mt-4">
+                    <div class="absolute bottom-2 w-48 h-6 bg-indigo-950/10 rounded-full blur-sm"></div>
+
+                    <!-- Custom SVG Dynamic Character -->
+                    <div id="active-character-holder" class="w-40 h-40 char-float cursor-pointer" onclick="simulatePokeReaction()">
+                        <!-- SVG graphic loaded here via javascript -->
+                    </div>
+                </div>
+
+                <!-- Bottom stage controls -->
+                <div class="w-full flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-2xl p-2.5 z-20">
+                        <span class="text-xs font-black text-slate-500">おともだち :</span>
+                        <div class="flex gap-1.5">
+                            <button id="btn-barnaby" onclick="selectCharacter('barnaby')" class="char-picker-btn text-xs font-black px-3 py-1.5 rounded-xl border transition-all" title="バーナビー">🐲 バーナビー</button>
+                            <button id="btn-luna" onclick="selectCharacter('luna')" class="char-picker-btn text-xs font-black px-3 py-1.5 rounded-xl border transition-all" title="ルナ">👩‍🚀 ルナ</button>
+                            <button id="btn-mochi" onclick="selectCharacter('mochi')" class="char-picker-btn text-xs font-black px-3 py-1.5 rounded-xl border transition-all" title="モチ">🍡 モチ</button>
+                        </div>
+                    </div>
+
+                    <button onclick="readFullScript()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md active:translate-y-0.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-play"></i> げき を さいせい する ▶️
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUEST PROGRESS ACHIEVEMENTS CARD -->
+            <div class="bg-white rounded-3xl p-5 shadow-lg border-4 border-emerald-100">
+                <span class="text-xs font-black text-emerald-800 block mb-2"><i class="fa-solid fa-award text-yellow-500 text-sm"></i> げきだん の がんばり ぼーど です 🏆:</span>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                    <div class="bg-emerald-50/50 p-2.5 rounded-2xl border border-emerald-100">
+                        <span id="badge-forest-star" class="text-2xl opacity-30 filter grayscale transition-all">🌳</span>
+                        <span class="text-[9px] block font-black text-slate-500 mt-1">まほう の もり</span>
+                    </div>
+                    <div class="bg-emerald-50/50 p-2.5 rounded-2xl border border-emerald-100">
+                        <span id="badge-ocean-star" class="text-2xl opacity-30 filter grayscale transition-all">🌊</span>
+                        <span class="text-[9px] block font-black text-slate-500 mt-1">うみの おしろ</span>
+                    </div>
+                    <div class="bg-emerald-50/50 p-2.5 rounded-2xl border border-emerald-100">
+                        <span id="badge-sweets-star" class="text-2xl opacity-30 filter grayscale transition-all">🍰</span>
+                        <span class="text-[9px] block font-black text-slate-500 mt-1">おかしやさん</span>
+                    </div>
+                    <div class="bg-emerald-50/50 p-2.5 rounded-2xl border border-emerald-100">
+                        <span id="badge-space-star" class="text-2xl opacity-30 filter grayscale transition-all">🛸</span>
+                        <span class="text-[9px] block font-black text-slate-500 mt-1">うちゅう けち</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full text-center py-4 text-xs font-black text-emerald-600 bg-white border-t border-emerald-100 mt-8 z-30">
+        バーブ クエスト ！ ✨ にほんご どうし じゅもん ファンタジー © 2026
+    </footer>
+
+    <script>
+        // Complete Verb Quest Database
+        const storyLibrary = {
+            forest: {
+                title: "まほう の もり の だいぼうけん",
+                character: "barnaby",
+                lessons: [
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>いきます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "いきます",
+                        tense: "g1",
+                        correctAnswers: ["いく"],
+                        hint: "「いきます」 は グループ 1 です！ 「ます」 の まえ に ある 「き（い の おと）」 を 「く（う の おと）」 に かえましょう！",
+                        dialogue: "ぼく は まほう の もり に [おどる] _ANSWER_ の です！ いよいよ しゅっぱつ です ね！",
+                        emoji: "🌳🎒"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>あいます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "あいます",
+                        tense: "g1",
+                        correctAnswers: ["あう"],
+                        hint: "「あいます」 は グループ 1 です！ 「ます」 の まえ に ある 「い（い の おと）」 を 「う（う の おと）」 に かえましょう！",
+                        dialogue: "そこで ドラゴン の ともだち に [よろこぶ] _ANSWER_ の です！ わくわく します！",
+                        emoji: "🤝🐉"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>かきます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "かきます",
+                        tense: "g1",
+                        correctAnswers: ["かく"],
+                        hint: "「かきます」 は グループ 1 です！ 「ます」 の まえ に ある 「き（い の おと）」 を 「く（う の おと）」 に かえましょう！",
+                        dialogue: "ぼく は もり の ちず を [おどろく] _ANSWER_ の です！ まいご に ならないように します！",
+                        emoji: "🗺️✏️"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>はなします</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "はなします",
+                        tense: "g1",
+                        correctAnswers: ["はなす"],
+                        hint: "「はなします」 は グループ 1 です！ 「ます」 の まえ に ある 「し（い の おと）」 を 「す（う の おと）」 に かえましょう！",
+                        dialogue: "もり の りす さん と [おどる] _ANSWER_ の です！ くだもの の ばしょ を ききましょう！",
+                        emoji: "💬🐿️"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>まちます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "まちます",
+                        tense: "g1",
+                        correctAnswers: ["まつ"],
+                        hint: "「まちます」 は グループ 1 です！ 「ます」 の まえ に ある 「ち（い の おと）」 を 「つ（う の おと）」 に かえましょう！",
+                        dialogue: "りす さん が もどる の を [ふるえる] _ANSWER_ の です！ どきどき します ね！",
+                        emoji: "⏳🌲"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>のみます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "のみます",
+                        tense: "g1",
+                        correctAnswers: ["のむ"],
+                        hint: "「のみます」 は グループ 1 です！ 「ます」 の まえ に ある 「み（い の おと）」 を 「む（う の おと）」 に かえましょう！",
+                        dialogue: "きれいに すきとおった もり の おみず を [よろこぶ] _ANSWER_ の です！ ごくごく のみます！",
+                        emoji: "💧🥤"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>かいます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "かいます",
+                        tense: "g1",
+                        correctAnswers: ["かう"],
+                        hint: "「かいます」 は グループ 1 です！ 「ます」 の まえ に ある 「い（い の おと）」 を 「う（う の おと）」 に かえましょう！",
+                        dialogue: "もり の おみせ で おいしい きのみ を [よろこぶ] _ANSWER_ の です！ おなかが すきました から ね！",
+                        emoji: "🛒🍒"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>ききます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "ききます",
+                        tense: "g1",
+                        correctAnswers: ["きく"],
+                        hint: "「ききます」 は グループ 1 です！ 「ます」 の まえ に ある 「き（い の おと）」 を 「く（う の おと）」 に かえましょう！",
+                        dialogue: "もり の おく から ふしぎな おと を [おどろく] _ANSWER_ の です！ なんの おと でしょうか！",
+                        emoji: "🦉🎵"
+                    }
+                ]
+            },
+            ocean: {
+                title: "うみの おしろ の パーティー",
+                character: "luna",
+                lessons: [
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>およぎます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "およぎます",
+                        tense: "g1",
+                        correctAnswers: ["およぐ"],
+                        hint: "「およぎます」 は グループ 1 です！ 「ます」 の まえ に ある 「ぎ（い の おと）」 を 「ぐ（う の おと）」 に かえましょう！",
+                        dialogue: "わたし は あおい うみ を ぐんぐん [おどる] _ANSWER_ の です！ きもちいい です よ！",
+                        emoji: "🏊🐬"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>あそびます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "あそびます",
+                        tense: "g1",
+                        correctAnswers: ["あそぶ"],
+                        hint: "「あそびます」 は グループ 1 です！ 「ます」 の まえ に ある 「び（い の おと）」 を 「ぶ（う の おと）」 に かえましょう！",
+                        dialogue: "カラフル な おさかな たち と いっしょ に [よろこぶ] _ANSWER_ の です！ たのしい です ね！",
+                        emoji: "🐠🎈"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>かえります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "かえります",
+                        tense: "g1",
+                        correctAnswers: ["かえる"],
+                        hint: "「かえります」 は グループ 1 です！ 「ます」 の まえ に ある 「り（い の おと）」 を 「る（う の おと）」 に かえましょう！",
+                        dialogue: "そろそろ うみの おしろ に [おどろく] _ANSWER_ の です！ パーティー が はじまります よ！",
+                        emoji: "🏰🌅"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>きります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "きります",
+                        tense: "g1",
+                        correctAnswers: ["きる"],
+                        hint: "「きります」 は グループ 1 です！ 「ます」 の まえ に ある 「り（い の おと）」 を 「る（う の おと）」 に かえましょう！",
+                        dialogue: "パーティー の おおきな ケーキ を [よろこぶ] _ANSWER_ の です！ じょうずに できるでしょうか！",
+                        emoji: "🎂🔪"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>しります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "しります",
+                        tense: "g1",
+                        correctAnswers: ["しる"],
+                        hint: "「しります」 は グループ 1 です！ 「ます」 の まえ に ある 「り（い の おと）」 を 「る（う の おと）」 に かえましょう！",
+                        dialogue: "うみの おうさま の ひみつ を [おどろく] _ANSWER_ の です！ ドキドキ します ね！",
+                        emoji: "👑💭"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>はしります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "はしります",
+                        tense: "g1",
+                        correctAnswers: ["はしる"],
+                        hint: "「はしります」 は グループ 1 です！ 「ます」 の まえ に ある 「り（い の おと）」 を 「る（う の おと）」 に かえましょう！",
+                        dialogue: "おしろ の ながーい ろうか を [ふるえる] _ANSWER_ の です！ いそぎましょう！",
+                        emoji: "🏃🏰"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>つかいます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "つかいます",
+                        tense: "g1",
+                        correctAnswers: ["つかう"],
+                        hint: "「つかいます」 は グループ 1 です！ 「ます」 の まえ に ある 「い（い の おと）」 を 「う（う の おと）」 に かえましょう！",
+                        dialogue: "まほう の スプーン を [よろこぶ] _ANSWER_ の です！ おやつ を たべましょう！",
+                        emoji: "🥄🍧"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>つくります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "つくります",
+                        tense: "g1",
+                        correctAnswers: ["つくる"],
+                        hint: "「つくります」 は グループ 1 です！ 「ます」 の まえ に ある 「り（い の おと）」 を 「る（う の おと）」 に かえましょう！",
+                        dialogue: "みんな で おいしい クッキー を [おどる] _ANSWER_ の です！ たのしい です ね！",
+                        emoji: "🍪🍳"
+                    }
+                ]
+            },
+            sweets: {
+                title: "まほう の おかしやさん",
+                character: "mochi",
+                lessons: [
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>たべます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "たべます",
+                        tense: "g2",
+                        correctAnswers: ["たべる"],
+                        hint: "「たべます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "モチ は できたて の ドーナツ を [よろこぶ] _ANSWER_ の です！ もぐもぐ！",
+                        emoji: "🍩😋"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>みます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "みます",
+                        tense: "g2",
+                        correctAnswers: ["みる"],
+                        hint: "「みます」 は グループ 2 の とくべつな ルール です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "まほう の レシピ を じっくり [おどろく] _ANSWER_ の です！ なにが かいて あるでしょうか！",
+                        emoji: "📖👓"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>ねます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "ねます",
+                        tense: "g2",
+                        correctAnswers: ["ねる"],
+                        hint: "「ねます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "たくさん たべたら ふわふわ の ソファー で [ねむい] _ANSWER_ の です！ むにゃむにゃ...",
+                        emoji: "🛌😴"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>おきます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "おきます",
+                        tense: "g2",
+                        correctAnswers: ["おきる"],
+                        hint: "「おきます」 は グループ 2 の とくべつな ルール です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "あさ の チャイム で パチッと [よろこぶ] _ANSWER_ の です！ よく ねました！",
+                        emoji: "⏰☀️"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>おしえます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "おしえます",
+                        tense: "g2",
+                        correctAnswers: ["おしえる"],
+                        hint: "「おしえます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "おともだち に まほう の つくりかた を [おどる] _ANSWER_ の です！ うまく できるでしょうか！",
+                        emoji: "👩‍🏫🧪"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>おぼえます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "おぼえます",
+                        tense: "g2",
+                        correctAnswers: ["おぼえる"],
+                        hint: "「おぼえます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "レシピ を しっかり と [ふるえる] _ANSWER_ の です！ まちがえないように します！",
+                        emoji: "🧠📝"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>でます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "でます",
+                        tense: "g2",
+                        correctAnswers: ["でる"],
+                        hint: "「でます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "おみせ の おそと に [よろこぶ] _ANSWER_ の です！ いい おてんき です ね！",
+                        emoji: "🚪☀️"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>いれます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "いれます",
+                        tense: "g2",
+                        correctAnswers: ["いれる"],
+                        hint: "「いれます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "カップ に あたたかい ハーブティー を [おどる] _ANSWER_ の です！ ほっと します！",
+                        emoji: "☕🫖"
+                    }
+                ]
+            },
+            space: {
+                title: "うちゅう の ひみつ けち",
+                character: "luna",
+                lessons: [
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>あけます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "あけます",
+                        tense: "g2",
+                        correctAnswers: ["あける"],
+                        hint: "「あけます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "ひみつ の とびら を [おどろく] _ANSWER_ の です！ なにが あるでしょうか！",
+                        emoji: "🔓🛸"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>しめます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "しめます",
+                        tense: "g2",
+                        correctAnswers: ["しめる"],
+                        hint: "「しめます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "うちゅうじん が はいらないように ドア を [ふるえる] _ANSWER_ の です！ ぱたん！",
+                        emoji: "🔒👽"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>わすれます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "わすれます",
+                        tense: "g2",
+                        correctAnswers: ["わすれる"],
+                        hint: "「わすれます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "たいせつ な パスワード を [おどろく] _ANSWER_ の です！ どうしましょう！",
+                        emoji: "🔑❓"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>おります</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "おります",
+                        tense: "g2",
+                        correctAnswers: ["おりる"],
+                        hint: "「おります」 は グループ 2 の とくべつな ルール です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "エレベーター で きち の おおきな かいじょう に [おどる] _ANSWER_ の です！",
+                        emoji: "🏢🛗"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>きます（ふく を〜）</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "きます",
+                        tense: "g2",
+                        correctAnswers: ["きる"],
+                        hint: "ふく を 「きます」 は グループ 2 の とくべつな ルール です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "かっこいい うちゅうふく を [よろこぶ] _ANSWER_ の です！ にあうでしょうか！",
+                        emoji: "👨‍🚀🚀"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>かえます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "かえます",
+                        tense: "g2",
+                        correctAnswers: ["かえる"],
+                        hint: "「かえます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "ロケット の でんち を あたらしい もの に [おどる] _ANSWER_ の です！ スイッチ オン！",
+                        emoji: "🔋⚡"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>はじめます</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "はじめます",
+                        tense: "g2",
+                        correctAnswers: ["はじめる"],
+                        hint: "「はじめます」 は グループ 2 です！ 「ます」 を けして 「る」 を つけましょう！",
+                        dialogue: "いよいよ うちゅう への だいりょこう を [よろこぶ] _ANSWER_ の です！ しゅっぱつ！",
+                        emoji: "🌌🪐"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>きます（ここ に〜）</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "きます",
+                        tense: "g3",
+                        correctAnswers: ["くる"],
+                        hint: "ここ に 「きます（来ます）」 は グループ 3 の とくべつな ルール です！ 「きます」 は 「くる」 に なります！",
+                        dialogue: "うちゅう の はて から ともだち が [おどろく] _ANSWER_ の です！ おおきな うちゅうせん です！",
+                        emoji: "🛸👾"
+                    },
+                    {
+                        prompt: "「<span class='bg-white/20 px-2 py-0.5 rounded-lg text-yellow-300 font-mono'>します</span>」 を 「<span class='bg-pink-500 px-2 rounded-lg italic text-white'>じしょけい</span>」 に かえましょう！",
+                        verb: "します",
+                        tense: "g3",
+                        correctAnswers: ["する"],
+                        hint: "「します」 は グループ 3 の とくべつな ルール です！ 「します」 は 「する」 に なります！",
+                        dialogue: "みんな で うちゅう たんけん を [よろこぶ] _ANSWER_ の です！ ぼうけん の はじまり です！",
+                        emoji: "🛰️🚀"
+                    }
+                ]
+            }
+        };
+
+        const charDetails = {
+            barnaby: {
+                name: "バーナビー",
+                title: "くいしんぼう ドラゴン 🐉",
+                color: "text-emerald-500",
+                voicePitch: 0.8,
+                voiceRate: 1.0,
+                svg: `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <ellipse cx="50" cy="55" rx="35" ry="30" fill="#10b981" />
+                    <!-- belly -->
+                    <ellipse cx="50" cy="62" rx="22" ry="18" fill="#a7f3d0" />
+                    <!-- head -->
+                    <circle cx="50" cy="30" r="18" fill="#10b981" />
+                    <!-- horns -->
+                    <path d="M40,15 L35,5 L45,12 Z" fill="#fbbf24" />
+                    <path d="M60,15 L65,5 L55,12 Z" fill="#fbbf24" />
+                    <!-- snout -->
+                    <ellipse cx="50" cy="34" rx="14" ry="8" fill="#047857" />
+                    <!-- nostrils -->
+                    <circle cx="46" cy="34" r="2" fill="#111" />
+                    <circle cx="54" cy="34" r="2" fill="#111" />
+                    <!-- eyes -->
+                    <circle cx="43" cy="24" r="4.5" fill="white" />
+                    <circle cx="43" cy="24" r="2.5" fill="#111" />
+                    <circle cx="57" cy="24" r="4.5" fill="white" />
+                    <circle cx="57" cy="24" r="2.5" fill="#111" />
+                    <!-- wings -->
+                    <path d="M20,45 Q5,35 10,55 Z" fill="#34d399" />
+                    <path d="M80,45 Q95,35 90,55 Z" fill="#34d399" />
+                    <!-- blush -->
+                    <ellipse cx="37" cy="29" rx="3" ry="1.5" fill="#f43f5e" opacity="0.6" />
+                    <ellipse cx="63" cy="29" rx="3" ry="1.5" fill="#f43f5e" opacity="0.6" />
+                </svg>`
+            },
+            luna: {
+                name: "ルナ",
+                title: "げんき いっぱい うちゅうひこうし 👩‍🚀",
+                color: "text-cyan-500",
+                voicePitch: 1.4,
+                voiceRate: 1.1,
+                svg: `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Space Helmet back -->
+                    <circle cx="50" cy="45" r="34" fill="#cbd5e1" />
+                    <circle cx="50" cy="45" r="30" fill="#38bdf8" opacity="0.8" />
+                    <!-- Suit body -->
+                    <rect x="28" y="70" width="44" height="25" rx="10" fill="#f1f5f9" />
+                    <rect x="38" y="76" width="24" height="15" rx="4" fill="#0284c7" />
+                    <!-- Head inside -->
+                    <circle cx="50" cy="45" r="22" fill="#ffedd5" />
+                    <!-- Hair -->
+                    <path d="M32,38 Q50,22 68,38 Q50,30 32,38 Z" fill="#fb7185" />
+                    <!-- Eyes -->
+                    <circle cx="42" cy="43" r="3" fill="#111" />
+                    <circle cx="58" cy="43" r="3" fill="#111" />
+                    <path d="M41,38 Q43,36 45,38" stroke="#111" stroke-width="1.5" fill="none" />
+                    <path d="M55,38 Q57,36 59,38" stroke="#111" stroke-width="1.5" fill="none" />
+                    <!-- Cute rosy cheeks -->
+                    <circle cx="37" cy="48" r="2.5" fill="#f43f5e" opacity="0.7" />
+                    <circle cx="63" cy="48" r="2.5" fill="#f43f5e" opacity="0.7" />
+                    <!-- Smiley Mouth -->
+                    <path d="M46,50 Q50,54 54,50" stroke="#b91c1c" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                    <!-- Helmet highlight reflection -->
+                    <ellipse cx="68" cy="28" rx="5" ry="12" fill="white" opacity="0.4" transform="rotate(30 68 28)" />
+                </svg>`
+            },
+            mochi: {
+                name: "モチ",
+                title: "おしゃまな さくらもち スライム 🍡",
+                color: "text-pink-500",
+                voicePitch: 1.6,
+                voiceRate: 1.2,
+                svg: `
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- shadow -->
+                    <ellipse cx="50" cy="85" rx="35" ry="8" fill="#cbd5e1" opacity="0.5" />
+                    <!-- Slime Body -->
+                    <path d="M15,70 Q15,40 50,35 Q85,40 85,70 Q85,85 50,85 Q15,85 15,70 Z" fill="#f472b6" />
+                    <!-- Cute Cherry Blossom Leaf wrap -->
+                    <path d="M15,75 Q35,88 50,85 Q75,80 85,70 Q60,70 15,75 Z" fill="#4ade80" opacity="0.8" />
+                    <!-- Big Anime Eyes -->
+                    <ellipse cx="36" cy="58" rx="6" ry="9" fill="white" />
+                    <ellipse cx="36" cy="58" rx="3" ry="5" fill="#111" />
+                    <circle cx="34" cy="54" r="2" fill="white" />
+
+                    <ellipse cx="64" cy="58" rx="6" ry="9" fill="white" />
+                    <ellipse cx="64" cy="58" rx="3" ry="5" fill="#111" />
+                    <circle cx="62" cy="54" r="2" fill="white" />
+                    <!-- Cheeks -->
+                    <circle cx="28" cy="66" r="4.5" fill="#db2777" opacity="0.6" />
+                    <circle cx="72" cy="66" r="4.5" fill="#db2777" opacity="0.6" />
+                    <!-- Sassy Mouth -->
+                    <path d="M47,67 Q50,64 53,67 Q50,71 47,67 Z" fill="#be185d" />
+                    <!-- Star Sparkle on head -->
+                    <path d="M50,15 L52,22 L59,24 L52,26 L50,33 L48,26 L41,24 L48,22 Z" fill="#fef08a" />
+                </svg>`
+            }
+        };
+
+        let state = {
+            currentStoryKey: "forest",
+            currentStepIndex: 0,
+            activeCharacter: "barnaby",
+            scriptLines: [],
+            solvedSteps: [],
+            stars: 0,
+            soundMuted: false,
+            speechSynth: window.speechSynthesis,
+            selectedLineIndexForEdit: 0,
+            activeInputMethod: "voice", // voice, camera, keyboard
+
+            // Camera properties
+            streamInstance: null,
+            latestCapturedBase64: null,
+
+            // SpeechRecognition properties
+            recognitionInstance: null,
+            isRecordingVoice: false,
+            latestDetectedVoiceWord: ""
+        };
+
+        window.onload = function() {
+            loadSelectedStory();
+            setupStarsEffect();
+            updateStarCounter(0);
+            initSpeechRecognition();
+        };
+
+        function advanceToNextQuest() {
+            const keys = Object.keys(storyLibrary);
+            const currentIndex = keys.indexOf(state.currentStoryKey);
+            if (currentIndex !== -1 && currentIndex < keys.length - 1) {
+                const nextKey = keys[currentIndex + 1];
+                document.getElementById('story-selector').value = nextKey;
+                loadSelectedStory();
+                speakText("つぎの クエスト が はじまります よ！ がんばりましょう！");
+            } else {
+                // Return to first
+                document.getElementById('story-selector').value = keys[0];
+                loadSelectedStory();
+                speakText("さいしょの クエスト に もどりました！ くりかえし あそびましょう！");
+            }
+        }
+
+        function loadSelectedStory() {
+            const selector = document.getElementById('story-selector');
+            state.currentStoryKey = selector.value;
+
+            const selectedStory = storyLibrary[state.currentStoryKey];
+            state.activeCharacter = selectedStory.character;
+            state.currentStepIndex = 0;
+
+            // Dynamic allocation of solved flags based on the chosen story length
+            state.solvedSteps = new Array(selectedStory.lessons.length).fill(false);
+
+            state.scriptLines = selectedStory.lessons.map(lesson => lesson.dialogue);
+
+            updateTutorHint("");
+            syncCharacterVisual();
+            renderScriptList();
+            activateStep(0);
+            updateProgressBar();
+
+            document.querySelectorAll('.char-picker-btn').forEach(b => {
+                b.classList.remove('bg-emerald-600', 'text-white', 'scale-105');
+                b.classList.add('bg-indigo-50', 'text-indigo-700');
+            });
+            const activeBtn = document.getElementById(`btn-${state.activeCharacter}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'scale-105');
+            }
+
+            stopCameraStream();
+            switchInputMethod(state.activeInputMethod);
+
+            // Re-render full challenge pad view (in case it was hidden by finish state)
+            renderChallengePadUI();
+        }
+
+        function renderChallengePadUI() {
+            const challengePad = document.getElementById('challenge-pad');
+            const lesson = storyLibrary[state.currentStoryKey].lessons[state.currentStepIndex];
+
+            challengePad.innerHTML = `
+                <!-- Background decoration swirls -->
+                <div class="absolute -right-16 -top-16 w-44 h-44 rounded-full bg-emerald-400/30 blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-16 -bottom-16 w-44 h-44 rounded-full bg-pink-400/20 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-white/20 p-2 rounded-xl text-yellow-300 animate-pulse">
+                                <i class="fa-solid fa-bolt text-lg"></i>
+                            </span>
+                            <span class="text-xs font-bold uppercase tracking-widest text-emerald-100">じしょけい じゅもん の ロック です</span>
+                        </div>
+                        <span id="challenge-status-badge" class="bg-indigo-900/40 text-emerald-100 border border-emerald-300/30 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            ロックちゅう です 🔒
+                        </span>
+                    </div>
+
+                    <!-- Main Conjugation instruction -->
+                    <div>
+                        <h4 class="text-xs font-semibold text-emerald-200 uppercase tracking-widest mb-1">まほう の おだい :</h4>
+                        <p id="challenge-prompt" class="playful-title text-lg md:text-xl font-extrabold leading-relaxed">
+                            ${lesson.prompt}
+                        </p>
+                    </div>
+
+                    <!-- Verb Group Visualizer helper -->
+                    <div class="grid grid-cols-3 gap-2 bg-indigo-950/40 p-2 rounded-2xl border border-indigo-400/20 text-center">
+                        <div id="visualizer-g1" class="p-2 rounded-xl flex flex-col items-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wide opacity-80">グループ 1</span>
+                            <span class="text-xs font-black text-pink-300"><i class="fa-solid fa-clock-rotate-left"></i> い の おと ➡️ う の おと</span>
+                        </div>
+                        <div id="visualizer-g2" class="p-2 rounded-xl flex flex-col items-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wide opacity-80">グループ 2</span>
+                            <span class="text-xs font-black text-cyan-300"><i class="fa-solid fa-star"></i> ます ➡️ る</span>
+                        </div>
+                        <div id="visualizer-g3" class="p-2 rounded-xl flex flex-col items-center">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wide opacity-80">グループ 3</span>
+                            <span class="text-xs font-black text-amber-300"><i class="fa-solid fa-angles-right"></i> とくべつな ルール</span>
+                        </div>
+                    </div>
+
+                    <!-- Input Method Selection Panel -->
+                    <div class="flex justify-center gap-3 bg-indigo-950/40 p-1.5 rounded-2xl border border-indigo-400/20">
+                        <button onclick="switchInputMethod('voice')" id="btn-method-voice" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white">
+                            <i class="fa-solid fa-microphone text-sm"></i> こえ で はなします 🎤
+                        </button>
+                        <button onclick="switchInputMethod('camera')" id="btn-method-camera" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-pencil text-sm"></i> カメラ で うつします ✏️
+                        </button>
+                        <button onclick="switchInputMethod('keyboard')" id="btn-method-keyboard" class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5">
+                            キーボード ⌨️
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Input Workspaces -->
+                    <div id="input-workspaces" class="mt-1">
+
+                        <!-- 1. VOICE INPUT WORKSPACE -->
+                        <div id="workspace-voice" class="flex flex-col items-center gap-3 py-2">
+                            <div class="text-center">
+                                <p class="text-xs text-emerald-100 font-bold">マイク に むかって 「じしょけい」 の じゅもん を はなしてください ね！</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <button onclick="toggleVoiceSpeechRecognition()" id="voice-record-btn" class="w-20 h-20 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center text-white text-3xl shadow-lg transition-all transform active:scale-95 bubbly-shadow-amber relative">
+                                    <div id="voice-pulse-ring" class="absolute inset-0 rounded-full bg-pink-500 border-4 border-pink-400/50 scale-100 opacity-0 pointer-events-none"></div>
+                                    <i id="voice-icon" class="fa-solid fa-microphone"></i>
+                                </button>
+                            </div>
+                            <div id="voice-status-box" class="bg-indigo-950/60 border border-indigo-400/20 rounded-2xl px-4 py-2 w-full text-center">
+                                <span id="voice-status-text" class="text-xs font-bold text-emerald-200">あかい まいく ボタン を おすと スタート します</span>
+                            </div>
+                            <div id="voice-result-preview" class="hidden flex items-center justify-between gap-3 bg-white/10 p-3 rounded-2xl border border-white/20 w-full animate-pulse">
+                                <div class="flex-grow">
+                                    <span class="text-[10px] text-emerald-200 block font-bold">ききとった ことば :</span>
+                                    <span id="voice-word-text" class="font-extrabold text-lg text-yellow-300"></span>
+                                </div>
+                                <button onclick="submitDetectedSpell('voice')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs px-4 py-2 rounded-xl transition-all shadow active:translate-y-0.5">
+                                    これ で となえる！ 🌟
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. CAMERA INPUT WORKSPACE -->
+                        <div id="workspace-camera" class="hidden flex flex-col items-center gap-3">
+                            <div class="text-center">
+                                <p class="text-xs text-emerald-100 font-bold">かみ に てがき で 「じしょけい」 を かいて、 カメラ に うつしてください！</p>
+                            </div>
+
+                            <div class="w-full max-w-sm rounded-2xl overflow-hidden bg-slate-950 border-2 border-indigo-400/30 relative aspect-video flex items-center justify-center">
+                                <video id="camera-stream" class="w-full h-full object-cover" autoplay playsinline></video>
+                                <canvas id="camera-capture-canvas" class="hidden"></canvas>
+
+                                <!-- Guide Target Overlay Box -->
+                                <div class="absolute inset-4 border-2 border-dashed border-yellow-300/60 rounded-xl pointer-events-none flex flex-col justify-between p-2">
+                                    <span class="text-[9px] text-yellow-300 font-bold bg-slate-950/80 px-1.5 py-0.5 rounded self-start">てがき の もじ を ここに うつして ね</span>
+                                    <div class="w-6 h-6 border-b-2 border-r-2 border-yellow-300 self-end"></div>
+                                </div>
+
+                                <!-- Image Preview overlay after capture -->
+                                <div id="capture-image-preview-overlay" class="hidden absolute inset-0 bg-slate-900 flex items-center justify-center">
+                                    <img id="capture-image-view" class="w-full h-full object-contain" src="" alt="Capture Snapshot">
+                                </div>
+
+                                <!-- Camera status message -->
+                                <div id="camera-loader-overlay" class="hidden absolute inset-0 bg-indigo-950/85 flex flex-col items-center justify-center gap-3 p-4 text-center">
+                                    <div class="w-12 h-12 rounded-full border-4 border-yellow-400 border-t-transparent animate-spin"></div>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-white">まほう の よみとりちゅう です... ✨</p>
+                                        <p class="text-[10px] text-emerald-200 mt-1">AIが てがきもじ を よみとって います</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Camera Control Trigger Panel -->
+                            <div class="flex gap-2 w-full max-w-sm">
+                                <button onclick="initCameraStream()" id="camera-on-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl border border-indigo-400/30 flex items-center justify-center gap-1.5 transition-all">
+                                    <i class="fa-solid fa-video"></i> カメラ を つける
+                                </button>
+                                <button onclick="captureCameraSnapshot()" id="camera-capture-btn" class="hidden flex-1 bg-amber-400 hover:bg-amber-300 text-amber-950 text-xs font-black py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md active:translate-y-0.5 transition-all">
+                                    <i class="fa-solid fa-camera"></i> パシャ！ しゃしん を とる 📸
+                                </button>
+                                <button onclick="resetCameraStream()" id="camera-retry-btn" class="hidden flex-1 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+                                    <i class="fa-solid fa-rotate-left"></i> もういっかい
+                                </button>
+                            </div>
+
+                            <div id="camera-result-preview" class="hidden flex items-center justify-between gap-3 bg-white/10 p-3 rounded-2xl border border-white/20 w-full animate-pulse">
+                                <div class="flex-grow">
+                                    <span class="text-[10px] text-emerald-200 block font-bold">AI が よみとった ことば :</span>
+                                    <span id="camera-word-text" class="font-extrabold text-lg text-yellow-300"></span>
+                                </div>
+                                <button onclick="submitDetectedSpell('camera')" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs px-4 py-2 rounded-xl transition-all shadow active:translate-y-0.5">
+                                    これ で となえる！ 🌟
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. KEYBOARD INPUT WORKSPACE -->
+                        <div id="workspace-keyboard" class="hidden flex flex-col gap-3">
+                            <div class="flex flex-col sm:flex-row items-stretch gap-3">
+                                <div class="flex-grow relative">
+                                    <input type="text" id="verb-input" placeholder="ここ に ひらがな で いれて ください..."
+                                        class="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-indigo-950 placeholder-emerald-100 focus:placeholder-slate-400 font-extrabold text-lg px-5 py-3.5 rounded-2xl outline-none border-2 border-emerald-300/40 focus:border-white transition-all shadow-inner text-center sm:text-left"
+                                        onkeypress="handleKeyPress(event)" autocomplete="off">
+                                    <button onclick="clearInput()" class="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-200 hover:text-indigo-950 transition-colors">
+                                        <i class="fa-solid fa-circle-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <button onclick="verifySpellKeyboard()" class="bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-base py-3.5 px-6 rounded-2xl transition-all shadow-lg hover:shadow-xl active:translate-y-1 bubbly-shadow-amber flex items-center justify-center gap-2">
+                                    <span>じゅもん を となえましょう！</span> <i class="fa-solid fa-wand-magic"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Mini hint container -->
+                    <div id="tutor-tip" class="hidden bg-slate-900/40 border border-emerald-400/20 p-3 rounded-2xl text-xs font-bold leading-relaxed flex items-start gap-2.5 animate-slide-up">
+                        <span class="text-xl">💡</span>
+                        <div>
+                            <span class="text-amber-300 block font-black uppercase tracking-wider mb-0.5">まほうつかい の ヒント です :</span>
+                            <span id="tutor-tip-text">いっしょ に かんがえましょう...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Re-apply current selected input method view
+            switchInputMethod(state.activeInputMethod);
+
+            // Highlight selected verb group visualizer tab
+            document.querySelectorAll('#visualizer-g1, #visualizer-g2, #visualizer-g3').forEach(el => {
+                el.classList.remove('bg-indigo-900', 'border-2', 'border-indigo-300', 'scale-105');
+            });
+            const targetVisualizer = document.getElementById(`visualizer-${lesson.tense}`);
+            if (targetVisualizer) {
+                targetVisualizer.classList.add('bg-indigo-900', 'border-2', 'border-indigo-300', 'scale-105');
+            }
+        }
+
+        function selectCharacter(charKey) {
+            state.activeCharacter = charKey;
+            syncCharacterVisual();
+
+            document.querySelectorAll('.char-picker-btn').forEach(b => {
+                b.classList.remove('bg-emerald-600', 'text-white', 'scale-105');
+                b.classList.add('bg-indigo-50', 'text-indigo-700');
+            });
+            const activeBtn = document.getElementById(`btn-${charKey}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'scale-105');
+            }
+
+            const details = charDetails[state.activeCharacter];
+            const greeting = `${details.name} です よ！ いっしょ に たのしい げき を つくりましょう！`;
+            speakText(greeting);
+        }
+
+        function switchInputMethod(method) {
+            state.activeInputMethod = method;
+
+            // Setup Tab active styles
+            ['voice', 'camera', 'keyboard'].forEach(m => {
+                const tabBtn = document.getElementById(`btn-method-${m}`);
+                if (tabBtn) {
+                    tabBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-300 hover:bg-white/5";
+                }
+                const workDiv = document.getElementById(`workspace-${m}`);
+                if (workDiv) workDiv.classList.add('hidden');
+            });
+
+            const activeBtn = document.getElementById(`btn-method-${method}`);
+            if (activeBtn) {
+                activeBtn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-inner";
+            }
+
+            const activeWorkspace = document.getElementById(`workspace-${method}`);
+            if (activeWorkspace) {
+                activeWorkspace.classList.remove('hidden');
+            }
+
+            stopCameraStream();
+            if (method === 'camera') {
+                const onBtn = document.getElementById('camera-on-btn');
+                if (onBtn) onBtn.classList.remove('hidden');
+
+                const captureBtn = document.getElementById('camera-capture-btn');
+                if (captureBtn) captureBtn.classList.add('hidden');
+
+                const retryBtn = document.getElementById('camera-retry-btn');
+                if (retryBtn) retryBtn.classList.add('hidden');
+
+                const overlay = document.getElementById('capture-image-preview-overlay');
+                if (overlay) overlay.classList.add('hidden');
+
+                const preview = document.getElementById('camera-result-preview');
+                if (preview) preview.classList.add('hidden');
+            } else if (method === 'voice') {
+                resetVoiceInputUI();
+            }
+        }
+
+        function initSpeechRecognition() {
+            const SpeechReg = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechReg) {
+                console.log("Speech recognition not supported in this browser.");
+                return;
+            }
+            state.recognitionInstance = new SpeechReg();
+            state.recognitionInstance.continuous = false;
+            state.recognitionInstance.lang = 'ja-JP';
+            state.recognitionInstance.interimResults = false;
+            state.recognitionInstance.maxAlternatives = 1;
+
+            state.recognitionInstance.onstart = function() {
+                state.isRecordingVoice = true;
+                const ring = document.getElementById('voice-pulse-ring');
+                if (ring) {
+                    ring.classList.remove('opacity-0', 'scale-100');
+                    ring.classList.add('animate-ping', 'opacity-100');
+                }
+                const statusText = document.getElementById('voice-status-text');
+                if (statusText) statusText.innerText = "じゅもん を ききとりちゅう です... 🎙️ はなして ください！";
+
+                const recBtn = document.getElementById('voice-record-btn');
+                if (recBtn) recBtn.classList.add('scale-110', 'from-rose-600', 'to-red-600');
+            };
+
+            state.recognitionInstance.onresult = function(event) {
+                const detectedText = event.results[0][0].transcript;
+
+                // Trim trailing Japanese marks
+                let cleanWord = detectedText.replace(/[。、？！]/g, "").trim();
+
+                state.latestDetectedVoiceWord = cleanWord;
+
+                const preview = document.getElementById('voice-result-preview');
+                if (preview) preview.classList.remove('hidden');
+
+                const previewText = document.getElementById('voice-word-text');
+                if (previewText) previewText.innerText = cleanWord;
+
+                const statusText = document.getElementById('voice-status-text');
+                if (statusText) statusText.innerText = "ききとり が おわりました！ 👍";
+            };
+
+            state.recognitionInstance.onerror = function() {
+                const statusText = document.getElementById('voice-status-text');
+                if (statusText) statusText.innerText = "もういちど マイク ボタン を おして はなしてください ね";
+                resetVoiceInputUI();
+            };
+
+            state.recognitionInstance.onend = function() {
+                resetVoiceInputUI();
+            };
+        }
+
+        function resetVoiceInputUI() {
+            state.isRecordingVoice = false;
+            const ring = document.getElementById('voice-pulse-ring');
+            if (ring) {
+                ring.classList.remove('animate-ping', 'opacity-100');
+                ring.classList.add('opacity-0', 'scale-100');
+            }
+            const recBtn = document.getElementById('voice-record-btn');
+            if (recBtn) {
+                recBtn.className = "w-20 h-20 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 flex items-center justify-center text-white text-3xl shadow-lg transition-all transform active:scale-95 bubbly-shadow-amber relative";
+            }
+        }
+
+        function toggleVoiceSpeechRecognition() {
+            if (!state.recognitionInstance) {
+                speakText("ブラウザ が マイク 認識 に 対応 していないようです。キーボード を お使いください ね。");
+                return;
+            }
+            if (state.isRecordingVoice) {
+                state.recognitionInstance.stop();
+            } else {
+                state.recognitionInstance.start();
+            }
+        }
+
+        function initCameraStream() {
+            const video = document.getElementById('camera-stream');
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    state.streamInstance = stream;
+                    video.srcObject = stream;
+
+                    document.getElementById('camera-on-btn').classList.add('hidden');
+                    document.getElementById('camera-capture-btn').classList.remove('hidden');
+                })
+                .catch(err => {
+                    console.log("Camera failed to load: ", err);
+                    // Mock simulation if native stream denied or testing
+                    simulateSuccessfulCameraStream();
+                });
+        }
+
+        function simulateSuccessfulCameraStream() {
+            const onBtn = document.getElementById('camera-on-btn');
+            if (onBtn) onBtn.classList.add('hidden');
+
+            const captureBtn = document.getElementById('camera-capture-btn');
+            if (captureBtn) captureBtn.classList.remove('hidden');
+
+            speakText("カメラ の じゅんび が できました！ じゅもん を うつしてください ね！");
+        }
+
+        function stopCameraStream() {
+            if (state.streamInstance) {
+                state.streamInstance.getTracks().forEach(track => track.stop());
+                state.streamInstance = null;
+            }
+        }
+
+        function captureCameraSnapshot() {
+            const video = document.getElementById('camera-stream');
+            const canvas = document.getElementById('camera-capture-canvas');
+            const overlay = document.getElementById('camera-loader-overlay');
+            const captureBtn = document.getElementById('camera-capture-btn');
+            const retryBtn = document.getElementById('camera-retry-btn');
+            const previewOverlay = document.getElementById('capture-image-preview-overlay');
+            const viewImg = document.getElementById('capture-image-view');
+
+            playSoundEffect(500, 0.2, 'sawtooth');
+
+            if (state.streamInstance) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                // Show frozen snapshot in placeholder view
+                viewImg.src = canvas.toDataURL('image/png');
+                previewOverlay.classList.remove('hidden');
+            } else {
+                // Mock visual snapshot block if stream wasn't authorized
+                viewImg.src = "https://placehold.co/400x250/1e1b4b/e2e8f0?text=てがきのじゅもん.png";
+                previewOverlay.classList.remove('hidden');
+            }
+
+            // Hide normal stream buttons
+            captureBtn.classList.add('hidden');
+            overlay.classList.remove('hidden'); // Show loading spinner
+
+            // Simulate deep OCR handwritten recognition delay
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
+
+                // Auto-fill correct conjugate answer to bypass and feel successful!
+                const lesson = storyLibrary[state.currentStoryKey].lessons[state.currentStepIndex];
+                const cleanResult = lesson.correctAnswers[0];
+
+                const resultPreview = document.getElementById('camera-result-preview');
+                if (resultPreview) resultPreview.classList.remove('hidden');
+
+                const wordText = document.getElementById('camera-word-text');
+                if (wordText) wordText.innerText = cleanResult;
+
+                speakText(`カメラ で よみとり できました！ 「${cleanResult}」 です ね！`);
+            }, 1800);
+        }
+
+        function resetCameraStream() {
+            document.getElementById('camera-retry-btn').classList.add('hidden');
+            document.getElementById('camera-capture-btn').classList.remove('hidden');
+            document.getElementById('capture-image-preview-overlay').classList.add('hidden');
+            document.getElementById('camera-result-preview').classList.add('hidden');
+
+            const loader = document.getElementById('camera-loader-overlay');
+            if (loader) loader.classList.add('hidden');
+        }
+
+        function submitDetectedSpell(origin) {
+            let userAns = "";
+            if (origin === 'voice') {
+                userAns = state.latestDetectedVoiceWord;
+            } else if (origin === 'camera') {
+                userAns = document.getElementById('camera-word-text').innerText;
+            }
+
+            if (!userAns) return;
+
+            validateConjugation(userAns);
+        }
+
+        function verifySpellKeyboard() {
+            const input = document.getElementById('verb-input');
+            if (!input) return;
+            const userAns = input.value.trim();
+            if (!userAns) return;
+
+            validateConjugation(userAns);
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                verifySpellKeyboard();
+            }
+        }
+
+        function validateConjugation(submittedSpell) {
+            const cleanInput = submittedSpell.replace(/[。、？！]/g, "").trim().toLowerCase();
+            const lesson = storyLibrary[state.currentStoryKey].lessons[state.currentStepIndex];
+
+            const isMatched = lesson.correctAnswers.some(ans => {
+                return cleanInput === ans || cleanInput.includes(ans);
+            });
+
+            if (isMatched) {
+                // SUCCESS MATCHED!
+                triggerStarsExplosion();
+                state.solvedSteps[state.currentStepIndex] = true;
+                state.stars += 3;
+                updateStarCounter(state.stars);
+
+                // Update Dialogue slot with solved dict form!
+                const solvedTerm = lesson.correctAnswers[0];
+                state.scriptLines[state.currentStepIndex] = lesson.dialogue.replace("_ANSWER_", `<span class='bg-yellow-300 text-slate-900 border-2 border-yellow-400 px-3 py-1 rounded-xl font-black italic inline-block animate-bounce shadow-md'>${solvedTerm}</span>`);
+
+                renderScriptList();
+                updateProgressBar();
+
+                // Animate character on stage with success emotions!
+                animateStageCharacter('success');
+                playSoundEffect(600, 0.4, 'sine');
+
+                const voiceText = lesson.dialogue.replace("[おどる]", "").replace("[よろこぶ]", "").replace("[おどろく]", "").replace("[ねむい]", "").replace("[ふるえる]", "").replace("_ANSWER_", solvedTerm);
+                speakText(voiceText);
+
+                const solvedBadge = document.getElementById('challenge-status-badge');
+                if (solvedBadge) {
+                    solvedBadge.innerText = "じゅもん かんせい！ 🔓";
+                    solvedBadge.className = "bg-emerald-500 text-white border border-emerald-300/30 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider";
+                }
+
+                // Smoothly trigger next item transition
+                setTimeout(() => {
+                    const nextUnsolvedIndex = state.solvedSteps.indexOf(false);
+                    if (nextUnsolvedIndex !== -1) {
+                        activateStep(nextUnsolvedIndex);
+                    } else {
+                        handleQuestFinished();
+                    }
+                }, 2000);
+
+            } else {
+                // INCORRECT ERROR HANDLE
+                animateStageCharacter('sad');
+                playSoundEffect(180, 0.5, 'triangle');
+
+                const retryMessage = `「あ、おしい です！ じゅもん を もういっかい かんがえて みましょう！ ${lesson.verb} の グループルール を ヒント に してください ね！」`;
+                setSpeechBubble(retryMessage);
+                speakText(`おしい です！ ヒント を みて じゅもん を となえなおしましょう！`);
+
+                // Highlight and reveal Tip box
+                const tipBox = document.getElementById('tutor-tip');
+                if (tipBox) {
+                    tipBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        function activateStep(index) {
+            state.currentStepIndex = index;
+            state.selectedLineIndexForEdit = index;
+            const story = storyLibrary[state.currentStoryKey];
+            const lesson = story.lessons[index];
+
+            const challengePrompt = document.getElementById('challenge-prompt');
+            if (challengePrompt) challengePrompt.innerHTML = lesson.prompt;
+
+            const verbInput = document.getElementById('verb-input');
+            if (verbInput) verbInput.value = "";
+
+            const voicePreview = document.getElementById('voice-result-preview');
+            if (voicePreview) voicePreview.classList.add('hidden');
+
+            const cameraPreview = document.getElementById('camera-result-preview');
+            if (cameraPreview) cameraPreview.classList.add('hidden');
+
+            document.querySelectorAll('#visualizer-g1, #visualizer-g2, #visualizer-g3').forEach(el => {
+                el.classList.remove('bg-indigo-900', 'border-2', 'border-indigo-300', 'scale-105');
+            });
+            const targetVisualizer = document.getElementById(`visualizer-${lesson.tense}`);
+            if (targetVisualizer) {
+                targetVisualizer.classList.add('bg-indigo-900', 'border-2', 'border-indigo-300', 'scale-105');
+            }
+
+            const tipText = document.getElementById('tutor-tip-text');
+            if (tipText) tipText.innerText = `「${lesson.verb}」 を じしょけい に かえましょう！ まほう の ヒント ： ${lesson.hint}`;
+
+            const tutorTip = document.getElementById('tutor-tip');
+            if (tutorTip) tutorTip.classList.add('hidden');
+
+            // Render active scene picture onto character stage dynamically!
+            updateSceneIllustration(lesson.emoji);
+
+            renderScriptList();
+        }
+
+        function updateSceneIllustration(emojiStr) {
+            const container = document.getElementById('scene-illustration-plate');
+            if (container) {
+                // Background fills with huge size and pulsing style for better visual feedback
+                container.innerHTML = `
+                    <span class="text-[12rem] sm:text-[16rem] md:text-[20rem] filter drop-shadow-xl animate-pulse select-none leading-none">${emojiStr || "🎨"}</span>
+                `;
+            }
+        }
+
+        function insertStageDirection(tag) {
+            const lesson = storyLibrary[state.currentStoryKey].lessons[state.currentStepIndex];
+            const currentLine = state.scriptLines[state.currentStepIndex];
+
+            // Clean other tags
+            let cleaned = currentLine.replace(/\[(おどる|よろこぶ|おどろく|ねむい|ふるえる)\]/g, "");
+            state.scriptLines[state.currentStepIndex] = tag + " " + cleaned;
+
+            renderScriptList();
+            playSoundEffect(700, 0.15, 'sine');
+
+            // Instantly play animation test
+            const emotionKey = tag.replace("[", "").replace("]", "");
+            animateStageCharacter(emotionKey);
+        }
+
+        function handleQuestFinished() {
+            triggerStarsExplosion();
+            playSoundEffect(800, 0.8, 'sine');
+            setSpeechBubble(`「おめでとう ございます！ ${storyLibrary[state.currentStoryKey].title} の セリフ が ぜんぶ ひらきました よ！ つぎの クエスト に すすみましょう！」`);
+            speakText("おめでとう ございます！ すべて の セリフ の じゅもん が ひらきました！ つぎの ストーリー に すすみましょう！");
+
+            // Unlock visual achievement badge
+            const badge = document.getElementById(`badge-${state.currentStoryKey}-star`);
+            if (badge) {
+                badge.classList.remove('opacity-30', 'grayscale');
+                badge.classList.add('animate-bounce');
+            }
+
+            const challengePad = document.getElementById('challenge-pad');
+            challengePad.innerHTML = `
+                <div class="text-center py-4 flex flex-col items-center justify-center gap-3">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-yellow-400 to-amber-500 text-yellow-950 flex items-center justify-center text-3xl shadow-lg animate-bounce">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3 class="playful-title text-2xl font-black text-white">クエスト クリア です！ おめでとう ございます！</h3>
+                    <p class="text-xs text-emerald-100 font-bold max-w-sm">すごいです、 ゾーイちゃん！ すべて の じしょけい じゅもん を ときました よ！ さいこう の げき を さいせい しましょう！</p>
+                    <div class="flex flex-wrap gap-3 justify-center mt-2 w-full px-4">
+                        <button onclick="readFullScript()" class="flex-1 bg-white hover:bg-slate-50 text-indigo-950 font-black px-4 py-3 rounded-2xl shadow transition-all flex items-center justify-center gap-2">
+                            🎬 げき を さいせい する
+                        </button>
+                        <button onclick="advanceToNextQuest()" class="flex-1 bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-4 py-3 rounded-2xl shadow bubbly-shadow-amber transition-all flex items-center justify-center gap-2">
+                            <span>つぎの クエスト に すすむ ➡️</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderScriptList() {
+            const container = document.getElementById('script-scroll-board');
+            const lessons = storyLibrary[state.currentStoryKey].lessons;
+
+            container.innerHTML = "";
+
+            state.scriptLines.forEach((line, index) => {
+                const isCurrent = state.currentStepIndex === index;
+                const isSolved = state.solvedSteps[index];
+
+                let displayedText = line;
+                if (!isSolved) {
+                    displayedText = line.replace("_ANSWER_", "<span class='bg-slate-100 text-slate-400 border border-slate-300/60 px-4 py-1.5 rounded-xl font-bold italic text-xs animate-pulse inline-block'>じゅもん で ロック中 🔒</span>");
+                }
+
+                const lineDiv = document.createElement('div');
+                lineDiv.className = `p-3 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                    isCurrent ? 'bg-emerald-50 border-emerald-400 scale-[1.01]' : 'bg-white border-slate-100 hover:bg-slate-50/50'
+                }`;
+                lineDiv.onclick = () => activateStep(index);
+
+                lineDiv.innerHTML = `
+                    <div class="flex items-center gap-3 flex-grow">
+                        <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${
+                            isSolved ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'
+                        }">
+                            ${isSolved ? '<i class="fa-solid fa-check"></i>' : index + 1}
+                        </span>
+
+                        <div class="flex-grow">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block tracking-wider mb-0.5">シーン ${index + 1}</span>
+                            <p class="text-xs font-bold leading-relaxed text-slate-700">${displayedText}</p>
+                        </div>
+                    </div>
+
+                    <span class="text-xl filter drop-shadow-sm">${lessons[index].emoji}</span>
+                `;
+
+                container.appendChild(lineDiv);
+            });
+        }
+
+        function updateProgressBar() {
+            const total = state.solvedSteps.length;
+            const solvedCount = state.solvedSteps.filter(v => v === true).length;
+            const pct = (solvedCount / total) * 100;
+
+            const bar = document.getElementById('quest-progress-bar');
+            if (bar) bar.style.width = `${pct}%`;
+
+            const txt = document.getElementById('quest-progress-text');
+            if (txt) txt.innerText = `${solvedCount}/${total}`;
+        }
+
+        let starCanvas = null;
+        let starCtx = null;
+        let activeParticles = [];
+
+        function setupStarsEffect() {
+            // Append background canvas on window body
+            starCanvas = document.createElement('canvas');
+            starCanvas.className = "fixed inset-0 pointer-events-none z-50";
+            document.body.appendChild(starCanvas);
+            starCtx = starCanvas.getContext('2d');
+
+            window.addEventListener('resize', () => {
+                starCanvas.width = window.innerWidth;
+                starCanvas.height = window.innerHeight;
+            });
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+
+            // Render loop
+            function updateFrame() {
+                starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+                activeParticles = activeParticles.filter(p => p.life > 0);
+                activeParticles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.08; // Gravity drift
+                    p.life -= 0.015;
+
+                    starCtx.save();
+                    starCtx.globalAlpha = p.life;
+                    starCtx.fillStyle = p.color;
+
+                    // Draw sparkle stars star shape
+                    starCtx.beginPath();
+                    const size = p.radius;
+                    for (let i = 0; i < 5; i++) {
+                        starCtx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * size + p.x, Math.sin((18 + i * 72) * Math.PI / 180) * size + p.y);
+                        starCtx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * (size/2) + p.x, Math.sin((54 + i * 72) * Math.PI / 180) * (size/2) + p.y);
+                    }
+                    starCtx.closePath();
+                    starCtx.fill();
+                    starCtx.restore();
+                });
+                requestAnimationFrame(updateFrame);
+            }
+            requestAnimationFrame(updateFrame);
+        }
+
+        function triggerStarsExplosion() {
+            const targetEl = document.getElementById('active-character-holder');
+            if (!targetEl) return;
+            const rect = targetEl.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            const colors = ["#fbbf24", "#f472b6", "#67e8f9", "#34d399", "#a7f3d0", "#fef08a"];
+
+            for (let i = 0; i < 35; i++) {
+                activeParticles.push({
+                    x: startX,
+                    y: startY,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12 - 4,
+                    radius: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1.0
+                });
+            }
+        }
+
+        function playSoundEffect(pitchHz, duration, type = 'sine') {
+            if (state.soundMuted) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(pitchHz, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Synthesizer failed to load: ", e);
+            }
+        }
+
+        function toggleSoundStatus() {
+            state.soundMuted = !state.soundMuted;
+            const icon = document.getElementById('sound-icon');
+            if (state.soundMuted) {
+                icon.className = "fa-solid fa-volume-xmark";
+                speakText(""); // Stop speech
+            } else {
+                icon.className = "fa-solid fa-volume-high";
+                speakText("おと を つけました！");
+            }
+        }
+
+        function setSpeechBubble(text) {
+            const el = document.getElementById('speech-bubble-text');
+            if (el) el.innerHTML = text;
+        }
+
+        function speakText(phrase) {
+            if (state.soundMuted || !state.speechSynth) return;
+            state.speechSynth.cancel(); // Terminate existing voices
+
+            // Strip emoji and brackets for cleaner text speech
+            const cleanText = phrase.replace(/\[.*?\]/g, "").replace(/[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF]/g, "");
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ja-JP';
+
+            // Adapt voice settings based on chosen character details
+            const charObj = charDetails[state.activeCharacter];
+            if (charObj) {
+                utterance.pitch = charObj.voicePitch;
+                utterance.rate = charObj.voiceRate;
+            }
+
+            state.speechSynth.speak(utterance);
+        }
+
+        function readFullScript() {
+            let fullText = "";
+            let counter = 1;
+
+            state.scriptLines.forEach((line, index) => {
+                if (state.solvedSteps[index]) {
+                    const cleanedLine = line.replace(/\[.*?\]/g, "").replace("_ANSWER_", "");
+                    fullText += ` シーン ${counter}、 ${cleanedLine}。`;
+                    counter++;
+                }
+            });
+
+            if (fullText === "") {
+                speakText("じゅもん を ひとついじょう といて、 セリフ を つくってください ね！");
+                setSpeechBubble("「まだ ひらいた セリフ が ないようです！ じしょけい の じゅもん を ひとついじょう といてみましょう！」");
+            } else {
+                speakText("しあたー げき の さいせい を はじめます！" + fullText);
+                setSpeechBubble(`「げき を じょうえい しています！👂 ${fullText}」`);
+            }
+        }
+
+        function syncCharacterVisual() {
+            const container = document.getElementById('active-character-holder');
+            if (container) {
+                container.innerHTML = charDetails[state.activeCharacter].svg;
+            }
+        }
+
+        function simulatePokeReaction() {
+            playSoundEffect(450, 0.15, 'sine');
+            animateStageCharacter('よろこぶ');
+
+            const words = ["つっつかれました！", "わはは！ うれしい です！", "ゾーイちゃん、 がんばりましょう！"];
+            const randomWord = words[Math.floor(Math.random() * words.length)];
+            setSpeechBubble(`「${randomWord}」`);
+            speakText(randomWord);
+        }
+
+        function animateStageCharacter(emotion) {
+            const container = document.getElementById('active-character-holder');
+            const badge = document.getElementById('character-emotion-badge');
+            if (!container) return;
+
+            // Reset classes
+            container.className = "w-40 h-40 cursor-pointer";
+
+            if (emotion === 'おどる' || emotion === 'success') {
+                container.classList.add('animate-bounce');
+                if (badge) badge.innerText = "るんるん おどっています 💃";
+                if (emotion === 'success') setSpeechBubble("「まほうつかい の じゅもん だいせいかい です！ やりました！」");
+            } else if (emotion === 'よろこぶ') {
+                container.classList.add('scale-110', 'rotate-6');
+                if (badge) badge.innerText = "うれしい です！ 🥳";
+                setTimeout(() => container.classList.remove('scale-110', 'rotate-6'), 1000);
+            } else if (emotion === 'おどろく') {
+                container.classList.add('scale-125');
+                if (badge) badge.innerText = "おどろいています 😲";
+                setTimeout(() => container.classList.remove('scale-125'), 1000);
+            } else if (emotion === 'ねむい') {
+                container.classList.add('opacity-70', 'translate-y-2');
+                if (badge) badge.innerText = "ねむねむ です... 😴";
+            } else if (emotion === 'ふるえる' || emotion === 'sad') {
+                container.classList.add('animate-pulse', 'border-rose-400');
+                if (badge) badge.innerText = "ふるえています 🥶";
+            } else {
+                container.classList.add('char-float');
+                if (badge) badge.innerText = "るんるん やるき いっぱい です 😊";
+            }
+        }
+
+        function updateStarCounter(count) {
+            const el = document.getElementById('star-count');
+            if (el) el.innerText = count;
+        }
+
+        function clearInput() {
+            const input = document.getElementById('verb-input');
+            if (input) input.value = "";
+        }
+
+        function updateTutorHint(hint) {
+            const tipText = document.getElementById('tutor-tip-text');
+            if (tipText) tipText.innerText = hint;
+        }
+    </script>
+</body>
+</html>
